@@ -1,0 +1,69 @@
+<header class="page-head">
+    <div class="container py-5">
+        <div class="row align-items-end g-4">
+            <div class="col-lg-6">
+                <p class="eyebrow mb-3">
+                   Biblioteca universitaria
+                </p>
+                <h1>Catálogo de Libros</h1>
+                <p class="on-y fs-5 mb-0 mt-2">
+                    Explora el catálogo y solicita tu préstamo
+                </p>
+            </div>
+            <div class="col-lg-6">
+                <div class="search-bar" role="search">
+                    <label class="visually-hidden" for="q">
+                        Buscar por titulo o autor
+                    </label>
+                    <input id="q"
+                        type="search" class="form-control"
+                        placeholder="Buscar título o autor"
+                        (input)="alEscribir($event)"
+                        (keyup.enter)="alBuscar()"
+                    >
+                    <button class="btn btn-dark px-4" type="button"
+                        (click)="alBuscar()">
+                        Buscar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main class="container py-5">
+    <!-- Obtener los libros de data-->
+    <!-- mostrar aquellos con copias disponibles-->
+    <h2 class="fs-6 fw-bold mb-3">Mostrando {{libros().length}} libros</h2>
+    @if(aviso(); as a ){
+    <div class="alert d-flex justify-content-between align-items-center" role="status"
+        [class.alert-warning]="a.tipo === 'ok'" [class.alert-danger]="a.tipo === 'error'">
+        <span>{{a.texto}}</span>
+        <button type="button" class="btn-close" aria-label="Cerrar" (click)="aviso.set(null)"></button>
+        
+    </div>
+}
+
+    @if (error()){ 
+        <div class="alert alert-danger" role="alert">No pudimos cargar el catalogo</div>
+    }@else {
+        @if (cargando()){
+            <div class ="text-center py-5">
+                <div class="spinner-border" role="status">
+                    <span class="visually-hidden">Cargando...</span>
+                </div>
+            </div>
+        }@else 
+        {
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3">
+                @for(l of libros(); track l.id){
+                    <div class="col">
+                        <app-libro-card [libro]="l" (prestamoSolicitado)="alSolicitar($event)"></app-libro-card>
+                    </div>
+                }@empty {
+                    <p class="muted">No se encontraron libros con estos criterios</p>
+                }  
+            </div>      
+        }
+    }
+</main>
